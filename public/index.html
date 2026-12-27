@@ -15,7 +15,7 @@ function draw(){
   const el=document.createElement("article"),a=document.createElement("a"),x=document.createElement("small");
   a.textContent=i.t;a.href=i.u;a.target="_blank";a.rel="noopener";
   x.textContent=i.s+"، "+new Date(i.d).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});
-  el.append(a,x);return el}));
+  if(i.o){x.textContent+="، مترجم آلياً: "+i.o}el.append(a,x);return el}));
 }
 async function load(){
  try{all=await (await fetch("news.json?"+Date.now())).json();
