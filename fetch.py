@@ -3,7 +3,11 @@ from email.utils import parsedate_to_datetime
 
 SOURCES = {"الشرق بلومبرج": "asharqbusiness.com", "CNBC عربية": "cnbcarabia.com",
            "البورصة": "alborsaanews.com", "المتداول العربي": "arabictrader.com",
-           "Investing": "sa.investing.com"}
+           "Investing": "sa.investing.com",
+           "العربية Business": "alarabiya.net/aswaq", "أرقام": "argaam.com",
+           "الاقتصادية": "aleqt.com", "مباشر": "mubasher.info", "المال": "almalnews.com",
+           "CNN الاقتصادية": "cnnbusinessarabic.com",
+           "سكاي نيوز عربية اقتصاد": "skynewsarabia.com/business"}
 items, seen = [], set()
 for name, domain in SOURCES.items():
     q = urllib.parse.quote(f"site:{domain} when:1d")
@@ -27,4 +31,4 @@ if not items:
     raise SystemExit("لم يتم سحب أي خبر")
 items.sort(key=lambda x: x["d"], reverse=True)
 with open("public/news.json", "w", encoding="utf-8") as f:
-    json.dump(items[:300], f, ensure_ascii=False)
+    json.dump(items[:600], f, ensure_ascii=False)
