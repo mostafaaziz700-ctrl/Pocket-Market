@@ -1,4 +1,4 @@
-import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+import json, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 SOURCES = {"الشرق بلومبرج": "asharqbusiness.com", "CNBC عربية": "cnbcarabia.com",
@@ -14,7 +14,15 @@ for name, domain in SOURCES.items():
     url = f"https://news.google.com/rss/search?q={q}&hl=ar&gl=EG&ceid=EG:ar"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+        for attempt in range(3):
+            time.sleep(5 + attempt * 30)
+            try:
+                data = urllib.request.urlopen(req, timeout=30).read()
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+        root = ET.fromstring(data)
         count = 0
         for it in root.iter("item"):
             title = it.findtext("title", "").rsplit(" - ", 1)[0].strip()
