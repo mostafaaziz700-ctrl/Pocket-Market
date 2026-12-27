@@ -1,0 +1,26 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>بوكيت ماركت | Pocket Market</title>
+<style>
+:root{color-scheme:light dark}body{font:16px/1.7 Tahoma,sans-serif;max-width:800px;margin:auto;padding:14px}
+h1{color:#00898f}button,input,select{font:inherit;padding:6px 10px}input{width:55%}
+article{padding:10px 0;border-bottom:1px solid #8884}a{color:inherit;text-decoration:none;font-weight:bold}small{display:block;opacity:.7}
+</style>
+<h1>بوكيت ماركت | Pocket Market</h1>
+<input id="q" placeholder="ابحث في العناوين"> <select id="s"><option value="">كل المصادر</option></select>
+<main id="m">جاري التحميل…</main>
+<script>
+let all=[];
+function draw(){
+ m.replaceChildren(...all.filter(i=>(!s.value||i.s===s.value)&&i.t.includes(q.value)).map(i=>{
+  const el=document.createElement("article"),a=document.createElement("a"),x=document.createElement("small");
+  a.textContent=i.t;a.href=i.u;a.target="_blank";a.rel="noopener";
+  x.textContent=i.s+"، "+new Date(i.d).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});
+  el.append(a,x);return el}));
+}
+async function load(){
+ try{all=await (await fetch("news.json?"+Date.now())).json();
+  [...new Set(all.map(i=>i.s))].forEach(n=>{if(![...s.options].some(o=>o.value===n))s.add(new Option(n,n))});draw()}
+ catch(e){if(!all.length)m.textContent="تعذر تحميل الأخبار، حدّث الصفحة بعد شوية."}
+}
+q.oninput=s.onchange=draw;load();setInterval(load,60000);
+</script>
