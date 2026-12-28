@@ -5,7 +5,7 @@ SOURCES = {"الشرق بلومبرج": "asharqbusiness.com", "CNBC عربية":
            "البورصة": "alborsaanews.com", "المتداول العربي": "arabictrader.com",
            "Investing": "sa.investing.com",
            "العربية Business": "alarabiya.net/aswaq", "أرقام": "argaam.com",
-           "الاقتصادية": "aleqt.com", "مباشر": "mubasher.info", "المال": "almalnews.com",
+           "الاقتصادية": "aleqt.com", "مباشر": "mubasher.info", 
            "CNN الاقتصادية": "cnnbusinessarabic.com",
            "سكاي نيوز عربية اقتصاد": "skynewsarabia.com (اقتصاد OR أسعار OR النفط OR الذهب OR الدولار OR البورصة OR البنك)"}
 items, seen = [], set()
@@ -37,7 +37,7 @@ for name, domain in SOURCES.items():
         print(name, "فشل:", e)
 # المصادر الأجنبية: تُترجم العناوين الجديدة فقط
 API = os.environ.get("TRANSLATE_URL")
-FOREIGN = {"Reuters": "reuters.com/business", "CNBC": "cnbc.com", "MarketWatch": "marketwatch.com"}
+FOREIGN = {"Reuters": "reuters.com/business", "CNBC": "cnbc.com", "MarketWatch": "marketwatch.com", "GuruFocus": "gurufocus.com", "Morningstar": "morningstar.com", "Benzinga": "benzinga.com", "Seeking Alpha": "seekingalpha.com"}
 if API:
     cache = {}
     try:
