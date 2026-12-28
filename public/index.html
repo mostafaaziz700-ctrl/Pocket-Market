@@ -35,7 +35,17 @@ function classify(i){const t=i.t+" "+(i.o||"");
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
 const rtf=new Intl.RelativeTimeFormat("ar-EG",{numeric:"auto"});
 function ago(d){const n=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return n<60?rtf.format(-n,"minute"):rtf.format(-Math.round(n/60),"hour")}
-let all=[],cat="الكل",limit=100;
+let all=[],cat="الكل",limit=100;const open_=new Set();
+function summary(el,a,i){
+ const u=document.createElement("ul"),l=document.createElement("a");
+ i.p.forEach(t=>{const li=document.createElement("li");li.textContent=t;u.append(li)});
+ l.href=i.u;l.target="_blank";l.rel="noopener";l.textContent="فتح المصدر ↗";
+ const box=document.createElement("div"),n=document.createElement("small");n.textContent="ملخص آلي، راجع المصدر";
+ box.append(u,n,l);box.hidden=!open_.has(i.u);el.append(box);
+ let start=0;a.style.cursor="pointer";a.style.userSelect="none";a.style.webkitTouchCallout="none";
+ a.oncontextmenu=e=>e.preventDefault();a.onpointerdown=()=>start=Date.now();
+ a.onclick=e=>{e.preventDefault();if(Date.now()-start>500){window.open(i.u,"_blank","noopener");return}
+  box.hidden=!box.hidden;box.hidden?open_.delete(i.u):open_.add(i.u)}}
 ["الكل",...Object.keys(CATS),"متنوعة"].forEach(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===cat);
  b.onclick=()=>{cat=c;limit=100;[...tabs.children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};tabs.append(b)});
 function draw(){
@@ -47,6 +57,7 @@ function draw(){
   a.textContent=i.t;a.href=i.u;a.target="_blank";a.rel="noopener";
   x.textContent=[i.s,ago(i.d),...i.c].join(" · ");el.append(a,x);
   if(i.o){const o=document.createElement("small");o.dir="auto";o.textContent="مترجم آلياً: "+i.o;el.append(o)}
+  if(i.p){a.textContent="▾ "+i.t;summary(el,a,i)}
   return el}));
  if(!list.length)m.textContent="مفيش أخبار هنا دلوقتي."}
 async function load(){
