@@ -1,0 +1,46 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > p.py <<'PY'
+          import re, urllib.request, urllib.parse, html
+          import xml.etree.ElementTree as ET
+          S = """asharqbusiness.com cnbcarabia.com alborsaanews.com arabictrader.com sa.investing.com
+          alarabiya.net/aswaq argaam.com aleqt.com mubasher.info cnnbusinessarabic.com skynewsarabia.com/business
+          reuters.com cnbc.com marketwatch.com gurufocus.com morningstar.com benzinga.com seekingalpha.com""".split()
+          def get(u):
+              r = urllib.request.Request(u, headers={"User-Agent": "PocketMarketBot/1.0"})
+              return urllib.request.urlopen(r, timeout=15).read()
+          for s in S:
+              base = "https://www." + s if s.count(".") == 1 else "https://" + s
+              cands = []
+              try:
+                  page = get(base).decode("utf-8", "ignore")
+                  for tag in re.findall(r"<link[^>]+>", page):
+                      h = re.search(r'href=["\']([^"\']+)', tag)
+                      if h and ("rss+xml" in tag or "atom+xml" in tag):
+                          cands.append(urllib.parse.urljoin(base, html.unescape(h[1])))
+              except Exception as e:
+                  print(s, "| الصفحة:", e)
+              root = "/".join(base.split("/")[:3])
+              cands += [base + "/feed", base + "/rss", root + "/feed", root + "/rss.xml"]
+              for u in cands[:8]:
+                  try:
+                      x = ET.fromstring(get(u))
+                      items = [i for i in x.iter() if i.tag.split("}")[-1] in ("item", "entry")]
+                      if not items:
+                          continue
+                      size = [max([len(re.sub("<[^>]+>", "", c.text or "")) for c in i
+                                   if c.tag.split("}")[-1] in ("description", "summary", "encoded", "content")] or [0])
+                              for i in items[:10]]
+                      print(s, "| OK", len(items), "| طول النص", sum(size) // len(size), "|", u)
+                      break
+                  except Exception:
+                      pass
+              else:
+                  print(s, "| مفيش تغذية")
+          PY
+          python3 p.py
